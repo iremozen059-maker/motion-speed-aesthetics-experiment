@@ -24,3 +24,27 @@ The experiment will use a within-subjects design with three motion speed conditi
 - Esmanur Usluoğlu: Data analysis and visualization.
 
 Both team members will contribute to the development and evaluation of the project.
+## Requirements
+
+- Python 3.10.11
+- Pygame 2.6.1
+
+## Installation
+
+1. Create a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   ```
+
+2. Activate the virtual environment (Windows PowerShell):
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install the required dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
