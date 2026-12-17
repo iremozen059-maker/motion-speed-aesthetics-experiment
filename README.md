@@ -16,7 +16,17 @@ H2: Moderate-speed movements will receive higher aesthetic ratings than slow and
 
 ## Experimental Design
 
-The experiment will use a within-subjects design with three motion speed conditions: slow, moderate, and fast. Participants will evaluate visual animations in terms of aesthetic appeal and perceived calmness using a 7-point rating scale.
+The experiment uses a 3 × 3 mixed factorial design.
+
+- **Between-subjects variable:** Motion speed (slow, moderate, fast).
+- **Within-subjects variable:** Scene type (autumn, rainfall, spring).
+- **Dependent variables:** Aesthetic judgment and perceived calmness.
+
+Each participant will view all three nature scenes once at a single assigned motion speed. The presentation order of the scenes will be randomized.
+
+Both dependent variables will be measured using a 7-point rating scale.
+
+Simulated participant data will be used to demonstrate the statistical analysis.
 
 ## Team Roles
 
@@ -75,3 +85,18 @@ The background and visual properties are intended to remain consistent across sp
 - 2: Moderate
 - 3: Fast
 - Escape: Exit
+
+## Participant Interface
+
+The participant-facing interface has been implemented using Python and Pygame.
+
+- Automatic fullscreen mode.
+- Anonymous numeric participant IDs ranging from 01 to 99.
+- Input validation to prevent invalid participant IDs.
+- A welcome screen and an instructions screen.
+- A minimalist interface with a neutral dark gray background.
+- Escape key support to exit the program.
+
+The welcome screen and instructions screen have been successfully tested.
+
+The animation presentation currently operates in a temporary manual testing mode. Automated trial presentation and rating screens will be implemented in the next development stage.

@@ -161,8 +161,9 @@ def create_petal_surface(scale: float = 1.0, palette_index: int = 0) -> pygame.S
     return surface
 
 
-def create_petals(window_width: int, window_height: int) -> list[PetalState]:
-    """Create the 16 deterministic cherry blossom petals scaled to the window dimensions."""
+def create_petals(scene_rect: pygame.Rect) -> list[PetalState]:
+    """Create the 16 deterministic cherry blossom petals scaled to scene_rect."""
+    size_scale = scene_rect.height / 650.0
     petals: list[PetalState] = []
     for (
         ox_frac, oy_frac, dx_frac, gy_frac, base_angle, scale, palette_idx,
@@ -170,17 +171,17 @@ def create_petals(window_width: int, window_height: int) -> list[PetalState]:
     ) in PETAL_CONFIGS:
         petals.append(
             PetalState(
-                origin_x=ox_frac * window_width,
-                origin_y=oy_frac * window_height,
-                drift_x=dx_frac * window_width,
-                ground_y=gy_frac * window_height,
+                origin_x=scene_rect.left + ox_frac * scene_rect.width,
+                origin_y=scene_rect.top + oy_frac * scene_rect.height,
+                drift_x=dx_frac * scene_rect.width,
+                ground_y=scene_rect.top + gy_frac * scene_rect.height,
                 base_angle=base_angle,
                 cycle_duration=cycle_duration,
                 time_offset=time_offset,
-                sway_amplitude=sway_amp,
+                sway_amplitude=sway_amp * size_scale,
                 sway_frequency=sway_freq,
                 initial_phase=phase,
-                surface=create_petal_surface(scale=scale, palette_index=palette_idx),
+                surface=create_petal_surface(scale=scale * size_scale, palette_index=palette_idx),
             )
         )
 

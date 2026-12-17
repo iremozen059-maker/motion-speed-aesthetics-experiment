@@ -1,30 +1,31 @@
 import pygame
 
-# Import scene loaders and animation modules from the experiment folder
+# Import interface screens, background loader, and nature animation modules
 try:
-    from landscape import get_window_size_for_aspect, load_backgrounds
+    from interface import run_instructions_screen, run_welcome_screen
+    from landscape import load_backgrounds
     from leaf import create_leaves, draw_leaves, update_leaves
     from rain import create_rain, draw_rain, update_rain
     from spring import create_petals, draw_petals, update_petals
 except ImportError:
-    from experiment.landscape import get_window_size_for_aspect, load_backgrounds
+    from experiment.interface import run_instructions_screen, run_welcome_screen
+    from experiment.landscape import load_backgrounds
     from experiment.leaf import create_leaves, draw_leaves, update_leaves
     from experiment.rain import create_rain, draw_rain, update_rain
     from experiment.spring import create_petals, draw_petals, update_petals
 
 # --- Configuration Constants ---
-TARGET_WINDOW_HEIGHT = 650
 WINDOW_TITLE = "Motion Speed and Aesthetic Judgment"
 FPS = 60
 
-# Scene keys mapped from keyboard controls: A -> Autumn, R -> Rain, S -> Spring
+# Scene keys mapped from testing keyboard controls: A -> Autumn, R -> Rain, S -> Spring
 SCENE_KEYS: dict[int, tuple[str, str]] = {
     pygame.K_a: ("autumn", "Autumn"),
     pygame.K_r: ("rain", "Rain"),
     pygame.K_s: ("spring", "Spring"),
 }
 
-# Speed condition keys mapped from keyboard controls: 1 -> Slow, 2 -> Moderate, 3 -> Fast
+# Speed condition keys mapped from testing keyboard controls: 1 -> Slow, 2 -> Moderate, 3 -> Fast
 SPEED_CONDITIONS: dict[int, tuple[str, float]] = {
     pygame.K_1: ("Slow (0.5x)", 0.5),
     pygame.K_KP1: ("Slow (0.5x)", 0.5),
@@ -50,24 +51,32 @@ def _update_active_scene(scene_key: str, scene_states: dict[str, object], anim_t
         update_petals(scene_states["spring"], anim_time)
 
 
-def _draw_active_scene(screen: pygame.Surface, scene_key: str, scene_states: dict[str, object]) -> None:
-    """Draw only the currently displayed nature animation onto the screen."""
+def _draw_active_scene(
+    screen: pygame.Surface,
+    scene_key: str,
+    scene_states: dict[str, object],
+    scene_rect: pygame.Rect,
+) -> None:
+    """Draw the active animation clipped cleanly to the background image bounds."""
+    screen.set_clip(scene_rect)
     if scene_key == "autumn":
         draw_leaves(screen, scene_states["autumn"])
     elif scene_key == "rain":
         draw_rain(screen, scene_states["rain"])
     elif scene_key == "spring":
         draw_petals(screen, scene_states["spring"])
+    screen.set_clip(None)
 
 
 def _draw_testing_hud(
     screen: pygame.Surface,
     font: pygame.font.Font,
+    participant_id: str,
     scene_label: str,
     speed_label: str,
 ) -> None:
-    """Display the current scene and speed condition in the upper-left corner for testing."""
-    text = f"Scene: {scene_label}  |  Speed: {speed_label}"
+    """Display participant ID, active scene, and speed condition in the corner for testing."""
+    text = f"ID: {participant_id}  |  Scene: {scene_label}  |  Speed: {speed_label}"
     text_surface = font.render(text, True, HUD_TEXT_COLOR)
     padding_x, padding_y = 10, 6
 
@@ -80,41 +89,32 @@ def _draw_testing_hud(
     screen.blit(pill, HUD_POSITION)
 
 
-def main() -> None:
-    """Initialize and run the three-scene nature perception experiment prototype."""
-    pygame.init()
+def _run_animation_prototype(
+    screen: pygame.Surface,
+    clock: pygame.time.Clock,
+    participant_id: str,
+) -> None:
+    """Temporarily launch the three-scene testing prototype after the instructions screen."""
+    window_width, window_height = screen.get_size()
+    hud_font = pygame.font.SysFont(None, max(20, round(24 * (window_height / 720.0))))
 
-    # Match the window aspect ratio to the background images so nothing is stretched or cropped
-    window_width, window_height = get_window_size_for_aspect(TARGET_WINDOW_HEIGHT)
-    screen = pygame.display.set_mode((window_width, window_height))
-    pygame.display.set_caption(WINDOW_TITLE)
+    # Load stationary backgrounds preserving original aspect ratio inside fullscreen
+    backgrounds, scene_rect = load_backgrounds(window_width, window_height)
 
-    clock = pygame.time.Clock()
-    hud_font = pygame.font.SysFont(None, 24)
-
-    # Load and pre-scale the three stationary photographic backgrounds once at startup
-    backgrounds = load_backgrounds(window_width, window_height)
-
-    # Create deterministic animation states for all three nature scenes
     scene_states: dict[str, object] = {
-        "autumn": create_leaves(window_width, window_height),
-        "rain": create_rain(window_width, window_height),
-        "spring": create_petals(window_width, window_height),
+        "autumn": create_leaves(scene_rect),
+        "rain": create_rain(scene_rect),
+        "spring": create_petals(scene_rect),
     }
 
-    # Start with Autumn in the Moderate (1.0x) speed condition at anim_time = 0.0
     scene_key, scene_label = SCENE_KEYS[pygame.K_a]
     speed_label, speed_multiplier = SPEED_CONDITIONS[pygame.K_2]
     anim_time = 0.0
 
     running = True
-
-    # --- Main Loop ---
     while running:
-        # Elapsed real time in seconds since the previous frame (clamped to avoid large jumps)
         dt = min(clock.tick(FPS) / 1000.0, 0.05)
 
-        # 1. Event Handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -122,27 +122,47 @@ def main() -> None:
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key in SCENE_KEYS:
-                    # Switch scene and reset animation to its exact initial state
                     scene_key, scene_label = SCENE_KEYS[event.key]
                     anim_time = 0.0
                     _update_active_scene(scene_key, scene_states, anim_time)
                 elif event.key in SPEED_CONDITIONS:
-                    # Switch speed condition and reset animation to its exact initial state
                     speed_label, speed_multiplier = SPEED_CONDITIONS[event.key]
                     anim_time = 0.0
                     _update_active_scene(scene_key, scene_states, anim_time)
 
-        # 2. Update: advance animation time at 0.5x, 1.0x, or 2.0x
         anim_time += dt * speed_multiplier
         _update_active_scene(scene_key, scene_states, anim_time)
 
-        # 3. Drawing: blit stationary background, draw active animation, and show testing HUD
         screen.blit(backgrounds[scene_key], (0, 0))
-        _draw_active_scene(screen, scene_key, scene_states)
-        _draw_testing_hud(screen, hud_font, scene_label, speed_label)
+        _draw_active_scene(screen, scene_key, scene_states, scene_rect)
+        _draw_testing_hud(screen, hud_font, participant_id, scene_label, speed_label)
 
-        # 4. Display Update
         pygame.display.flip()
+
+
+def main() -> None:
+    """Launch fullscreen mode, run welcome and instructions, then launch the prototype."""
+    pygame.init()
+
+    # Automatically launch in fullscreen mode using the native display resolution
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    pygame.display.set_caption(WINDOW_TITLE)
+    clock = pygame.time.Clock()
+
+    # 1. Welcome & Participant ID Screen
+    participant_id = run_welcome_screen(screen, clock, FPS)
+    if participant_id is None:
+        pygame.quit()
+        return
+
+    # 2. Instructions Screen
+    should_begin = run_instructions_screen(screen, clock, FPS)
+    if not should_begin:
+        pygame.quit()
+        return
+
+    # 3. Temporary Testing Prototype (three scenes + speed testing controls)
+    _run_animation_prototype(screen, clock, participant_id)
 
     pygame.quit()
 

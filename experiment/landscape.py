@@ -10,43 +10,47 @@ SCENE_IMAGE_FILES: dict[str, str] = {
     "spring": "spring_background.png",
 }
 
+LETTERBOX_COLOR = (36, 38, 42)
 
-def get_window_size_for_aspect(target_height: int = 650) -> tuple[int, int]:
-    """Compute window (width, height) matching the background images' aspect ratio."""
+
+def get_scene_rect(window_width: int, window_height: int) -> pygame.Rect:
+    """Compute the centered rectangle that preserves the background image aspect ratio."""
     sample_path = ASSETS_DIR / SCENE_IMAGE_FILES["autumn"]
     sample_image = pygame.image.load(str(sample_path))
     img_width, img_height = sample_image.get_size()
-    scaled_width = round(target_height * (img_width / img_height))
-    return scaled_width, target_height
+
+    scale = min(window_width / img_width, window_height / img_height)
+    scaled_w = round(img_width * scale)
+    scaled_h = round(img_height * scale)
+
+    rect = pygame.Rect(0, 0, scaled_w, scaled_h)
+    rect.center = (window_width // 2, window_height // 2)
+    return rect
 
 
 def _scale_preserving_aspect(
     image: pygame.Surface,
-    target_width: int,
-    target_height: int,
+    window_width: int,
+    window_height: int,
+    scene_rect: pygame.Rect,
 ) -> pygame.Surface:
-    """Scale an image smoothly while preserving its original aspect ratio."""
-    img_width, img_height = image.get_size()
-    scale = min(target_width / img_width, target_height / img_height)
-    new_size = (round(img_width * scale), round(img_height * scale))
-
-    scaled = pygame.transform.smoothscale(image, new_size).convert()
-    if new_size == (target_width, target_height):
+    """Scale an image smoothly into scene_rect without stretching or cropping."""
+    scaled = pygame.transform.smoothscale(image, scene_rect.size).convert()
+    if scene_rect.size == (window_width, window_height) and scene_rect.topleft == (0, 0):
         return scaled
 
-    # If the window differs from the image aspect ratio, center without stretching
-    canvas = pygame.Surface((target_width, target_height)).convert()
-    canvas.fill((0, 0, 0))
-    rect = scaled.get_rect(center=(target_width // 2, target_height // 2))
-    canvas.blit(scaled, rect)
+    canvas = pygame.Surface((window_width, window_height)).convert()
+    canvas.fill(LETTERBOX_COLOR)
+    canvas.blit(scaled, scene_rect.topleft)
     return canvas
 
 
-def load_backgrounds(window_width: int, window_height: int) -> dict[str, pygame.Surface]:
+def load_backgrounds(window_width: int, window_height: int) -> tuple[dict[str, pygame.Surface], pygame.Rect]:
     """Load and pre-scale all three stationary scene backgrounds once at startup."""
+    scene_rect = get_scene_rect(window_width, window_height)
     backgrounds: dict[str, pygame.Surface] = {}
     for scene_key, filename in SCENE_IMAGE_FILES.items():
         image_path = ASSETS_DIR / filename
         raw_image = pygame.image.load(str(image_path))
-        backgrounds[scene_key] = _scale_preserving_aspect(raw_image, window_width, window_height)
-    return backgrounds
+        backgrounds[scene_key] = _scale_preserving_aspect(raw_image, window_width, window_height, scene_rect)
+    return backgrounds, scene_rect
