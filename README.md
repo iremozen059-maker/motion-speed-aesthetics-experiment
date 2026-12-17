@@ -48,3 +48,30 @@ Both team members will contribute to the development and evaluation of the proje
    ```bash
    python -m pip install -r requirements.txt
    ```
+   ## Visual Stimuli
+
+The experiment uses three nature-based animated scenes:
+
+- Autumn: Falling leaves in an autumn landscape.
+- Rainfall: Rain falling in a forest landscape.
+- Spring: Cherry blossom petals falling in a spring garden.
+
+The background images were generated using ChatGPT, while the animations were implemented in Python using Pygame with AI-assisted programming.
+
+Each scene includes three motion speed conditions:
+
+- Slow (0.5x)
+- Moderate (1.0x)
+- Fast (2.0x)
+
+The background and visual properties are intended to remain consistent across speed conditions within each scene.
+
+## Current Testing Controls
+
+- A: Autumn scene
+- R: Rainfall scene
+- S: Spring scene
+- 1: Slow
+- 2: Moderate
+- 3: Fast
+- Escape: Exit
