@@ -5,9 +5,9 @@ import pygame
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 SCENE_IMAGE_FILES: dict[str, str] = {
-    "autumn": "autumn_background.png.png",
-    "rain": "rain_background.png.png",
-    "spring": "spring_background.png.png",
+    "autumn": "autumn_background.png",
+    "rain": "rain_background.png",
+    "spring": "spring_background.png",
 }
 
 

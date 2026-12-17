@@ -6,23 +6,20 @@ import pygame
 PETAL_BASE_LENGTH = 17.0
 PETAL_BASE_WIDTH = 12.0
 
-# Soft sakura pink palettes matching the sunlit cherry blossoms in spring_background.png.png
+# Soft sakura pink palettes matching the sunlit cherry blossoms in spring_background.png
 PETAL_PALETTES: tuple[dict[str, tuple[int, int, int]], ...] = (
     {   # 0: Sunlit Soft Blush
         "base": (228, 128, 160),
-        "mid": (248, 180, 202),
         "tip": (255, 228, 236),
         "edge": (212, 126, 156),
     },
     {   # 1: Warm Sakura Rose
         "base": (214, 104, 142),
-        "mid": (242, 152, 182),
         "tip": (253, 210, 224),
         "edge": (198, 102, 138),
     },
     {   # 2: Pale Pearl-Blossom
         "base": (234, 152, 178),
-        "mid": (250, 202, 218),
         "tip": (255, 240, 244),
         "edge": (220, 152, 174),
     },

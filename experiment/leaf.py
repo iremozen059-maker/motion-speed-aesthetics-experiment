@@ -96,19 +96,6 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def _lerp_color(
-    color_a: tuple[int, int, int],
-    color_b: tuple[int, int, int],
-    t: float,
-) -> tuple[int, int, int]:
-    """Blend smoothly between two RGB colors using t in [0.0, 1.0]."""
-    return (
-        int(_lerp(color_a[0], color_b[0], t)),
-        int(_lerp(color_a[1], color_b[1], t)),
-        int(_lerp(color_a[2], color_b[2], t)),
-    )
-
-
 def _build_maple_contour(
     cx: float,
     cy: float,

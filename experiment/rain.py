@@ -108,7 +108,7 @@ def create_rain(window_width: int, window_height: int) -> RainSystem:
                 )
             )
 
-    # Deterministic puddle ripple locations along the wet path in rain_background.png.png
+    # Deterministic puddle ripple locations along the wet path in rain_background.png
     ripple_spots = [
         (0.50, 0.87), (0.55, 0.91), (0.60, 0.94), (0.52, 0.95),
         (0.46, 0.84), (0.58, 0.89), (0.63, 0.96), (0.42, 0.81),
