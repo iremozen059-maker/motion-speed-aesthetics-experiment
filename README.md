@@ -76,27 +76,36 @@ Each scene includes three motion speed conditions:
 
 The background and visual properties are intended to remain consistent across speed conditions within each scene.
 
-## Current Testing Controls
+## Experiment Procedure
 
-- A: Autumn scene
-- R: Rainfall scene
-- S: Spring scene
-- 1: Slow
-- 2: Moderate
-- 3: Fast
-- Escape: Exit
+The experiment automatically launches in fullscreen mode. Participants enter an anonymous numeric ID between 01 and 99 and read the instructions before starting.
 
-## Participant Interface
+Each participant is assigned to one of three motion speed conditions and views all three nature scenes in a randomized order.
 
-The participant-facing interface has been implemented using Python and Pygame.
+Each trial consists of:
 
-- Automatic fullscreen mode.
-- Anonymous numeric participant IDs ranging from 01 to 99.
-- Input validation to prevent invalid participant IDs.
-- A welcome screen and an instructions screen.
-- A minimalist interface with a neutral dark gray background.
-- Escape key support to exit the program.
+1. Fixation cross (500 ms).
+2. Nature animation (6 seconds).
+3. Aesthetic judgment rating (1–7).
+4. Perceived calmness rating (1–7).
 
-The welcome screen and instructions screen have been successfully tested.
+After completing all three trials, participants see a thank-you screen.
 
-The animation presentation currently operates in a temporary manual testing mode. Automated trial presentation and rating screens will be implemented in the next development stage.
+## Participant Controls
+
+- Enter or Continue: Confirm participant ID.
+- Space: Start the experiment after reading the instructions.
+- Number keys 1–7 or mouse clicks: Submit ratings.
+- Escape: Exit the experiment.
+
+## Data Collection
+
+Participant responses are saved as individual CSV files in the `data/raw/` folder after completing all three trials.
+
+Each file contains the participant ID, assigned speed condition, speed multiplier, trial number, scene type, aesthetic rating, and calmness rating.
+
+Incomplete sessions are not saved as completed datasets. Raw participant data is excluded from GitHub.
+
+## Implementation Status
+
+The automated experimental procedure has been implemented and manually tested. The existing nature animations and their three motion speed conditions have been preserved.

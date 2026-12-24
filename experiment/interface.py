@@ -1,7 +1,7 @@
 import pygame
 
 # --- Minimalist Psychology Experiment Palette ---
-BACKGROUND_COLOR = (36, 38, 42)        # Calm neutral dark gray
+BACKGROUND_COLOR = (36, 38, 42)        # Neutral dark gray background
 TEXT_PRIMARY = (236, 238, 242)         # Soft off-white for readable text
 TEXT_SECONDARY = (165, 170, 178)       # Muted gray for secondary prompts
 TEXT_ERROR = (224, 128, 120)           # Understated warning text
@@ -14,11 +14,40 @@ BUTTON_HOVER_BG = (82, 124, 172)
 BUTTON_DISABLED_BG = (54, 58, 64)
 BUTTON_DISABLED_TEXT = (128, 134, 142)
 
+OPTION_BG = (48, 52, 58)
+OPTION_HOVER_BG = (72, 106, 144)
+OPTION_BORDER = (128, 136, 148)
+FIXATION_COLOR = (240, 240, 240)
+
+# Exact participant instructions required by the experimental protocol
 INSTRUCTIONS_PARAGRAPHS = (
-    "You will view three animated nature scenes. After each animation, you will be "
-    "asked to evaluate its aesthetic appeal and how calm it makes you feel.",
-    "There are no right or wrong answers. Please respond based on your personal experience.",
+    "You will view three animated nature scenes.",
+    "After each animation, you will be asked to evaluate its aesthetic appeal and how calm it makes you feel.",
+    "Please use the rating scales to indicate your personal experience. There are no right or wrong answers.",
 )
+
+END_PARAGRAPHS = (
+    "Thank you for your participation!",
+    "You have completed the experiment.",
+)
+
+# Maps both top-row and numpad keys 1-7 to integer rating values
+RATING_KEY_MAP: dict[int, int] = {
+    pygame.K_1: 1,
+    pygame.K_2: 2,
+    pygame.K_3: 3,
+    pygame.K_4: 4,
+    pygame.K_5: 5,
+    pygame.K_6: 6,
+    pygame.K_7: 7,
+    pygame.K_KP1: 1,
+    pygame.K_KP2: 2,
+    pygame.K_KP3: 3,
+    pygame.K_KP4: 4,
+    pygame.K_KP5: 5,
+    pygame.K_KP6: 6,
+    pygame.K_KP7: 7,
+}
 
 
 def _get_ui_scale(screen_width: int, screen_height: int) -> float:
@@ -66,6 +95,35 @@ def _wrap_text(text: str, font: pygame.font.Font, max_width: int) -> list[str]:
     return lines
 
 
+def _draw_centered_paragraphs(
+    screen: pygame.Surface,
+    paragraphs: tuple[str, ...],
+    font: pygame.font.Font,
+    color: tuple[int, int, int],
+    max_width: int,
+    paragraph_gap: int,
+    vertical_offset: int = 0,
+) -> None:
+    """Render one or more wrapped paragraphs centered horizontally and vertically."""
+    screen_width, screen_height = screen.get_size()
+    line_height = round(font.get_linesize() * 1.35)
+    wrapped = [_wrap_text(text, font, max_width) for text in paragraphs]
+
+    total_height = (
+        sum(len(lines) * line_height for lines in wrapped)
+        + paragraph_gap * max(0, len(wrapped) - 1)
+    )
+    y = (screen_height - total_height) // 2 + vertical_offset
+
+    for lines in wrapped:
+        for line in lines:
+            line_surf = font.render(line, True, color)
+            line_rect = line_surf.get_rect(centerx=screen_width // 2, top=y)
+            screen.blit(line_surf, line_rect)
+            y += line_height
+        y += paragraph_gap
+
+
 def run_welcome_screen(
     screen: pygame.Surface,
     clock: pygame.time.Clock,
@@ -95,6 +153,7 @@ def run_welcome_screen(
 
     raw_id = ""
     error_message = ""
+    pygame.event.clear()
 
     while True:
         clock.tick(fps)
@@ -104,6 +163,8 @@ def run_welcome_screen(
             if event.type == pygame.QUIT:
                 return None
             if event.type == pygame.KEYDOWN:
+                if getattr(event, "repeat", 0):
+                    continue
                 if event.key == pygame.K_ESCAPE:
                     return None
                 if event.key == pygame.K_BACKSPACE:
@@ -125,20 +186,14 @@ def run_welcome_screen(
 
         valid_id = is_valid_participant_id(raw_id)
 
-        # --- Draw Static Welcome Interface ---
         screen.fill(BACKGROUND_COLOR)
 
-        # Title
         title_surf = title_font.render("Visual Perception Experiment", True, TEXT_PRIMARY)
-        title_rect = title_surf.get_rect(center=(center_x, center_y - round(150 * scale)))
-        screen.blit(title_surf, title_rect)
+        screen.blit(title_surf, title_surf.get_rect(center=(center_x, center_y - round(150 * scale))))
 
-        # Participant ID prompt
         label_surf = label_font.render("Participant ID", True, TEXT_PRIMARY)
-        label_rect = label_surf.get_rect(center=(center_x, input_rect.top - round(28 * scale)))
-        screen.blit(label_surf, label_rect)
+        screen.blit(label_surf, label_surf.get_rect(center=(center_x, input_rect.top - round(28 * scale))))
 
-        # Input field
         pygame.draw.rect(screen, INPUT_BG, input_rect, border_radius=round(8 * scale))
         pygame.draw.rect(screen, INPUT_BORDER, input_rect, width=max(1, round(2 * scale)), border_radius=round(8 * scale))
 
@@ -149,15 +204,12 @@ def run_welcome_screen(
             placeholder_surf = hint_font.render("01-99", True, TEXT_SECONDARY)
             screen.blit(placeholder_surf, placeholder_surf.get_rect(center=input_rect.center))
 
-        # Helper or validation message
         if error_message:
             msg_surf = hint_font.render(error_message, True, TEXT_ERROR)
         else:
             msg_surf = hint_font.render("Enter a two-digit ID (1 to 99)", True, TEXT_SECONDARY)
-        msg_rect = msg_surf.get_rect(center=(center_x, input_rect.bottom + round(24 * scale)))
-        screen.blit(msg_surf, msg_rect)
+        screen.blit(msg_surf, msg_surf.get_rect(center=(center_x, input_rect.bottom + round(24 * scale))))
 
-        # Continue button
         if valid_id:
             btn_bg = BUTTON_HOVER_BG if button_rect.collidepoint(mouse_pos) else BUTTON_ACTIVE_BG
             btn_fg = TEXT_PRIMARY
@@ -179,28 +231,73 @@ def run_instructions_screen(
 ) -> bool:
     """Display the participant instructions screen.
 
-    Returns True when the user presses SPACE to begin, or False if exited.
+    Returns True when SPACE is pressed to begin, or False if exited.
     """
     screen_width, screen_height = screen.get_size()
     scale = _get_ui_scale(screen_width, screen_height)
 
-    body_font = _create_font(round(28 * scale))
+    body_font = _create_font(round(27 * scale))
     prompt_font = _create_font(round(24 * scale), bold=True)
+    max_text_width = min(round(screen_width * 0.74), round(940 * scale))
 
-    max_text_width = min(round(screen_width * 0.72), round(920 * scale))
-    line_height = round(body_font.get_linesize() * 1.35)
-    paragraph_gap = round(28 * scale)
+    # Clear leftover input events and wait until SPACE is not held down
+    pygame.event.clear()
+    ready_for_input = False
 
-    wrapped_paragraphs = [
-        _wrap_text(paragraph, body_font, max_text_width)
-        for paragraph in INSTRUCTIONS_PARAGRAPHS
-    ]
+    while True:
+        clock.tick(fps)
 
-    total_text_height = (
-        sum(len(lines) * line_height for lines in wrapped_paragraphs)
-        + paragraph_gap * (len(wrapped_paragraphs) - 1)
-    )
-    start_y = (screen_height - total_text_height) // 2 - round(30 * scale)
+        if not ready_for_input and not pygame.key.get_pressed()[pygame.K_SPACE]:
+            ready_for_input = True
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+            if event.type == pygame.KEYDOWN:
+                if getattr(event, "repeat", 0):
+                    continue
+                if event.key == pygame.K_ESCAPE:
+                    return False
+                if ready_for_input and event.key == pygame.K_SPACE:
+                    return True
+
+        screen.fill(BACKGROUND_COLOR)
+        _draw_centered_paragraphs(
+            screen=screen,
+            paragraphs=INSTRUCTIONS_PARAGRAPHS,
+            font=body_font,
+            color=TEXT_PRIMARY,
+            max_width=max_text_width,
+            paragraph_gap=round(24 * scale),
+            vertical_offset=-round(36 * scale),
+        )
+
+        begin_surf = prompt_font.render("Press SPACE to begin.", True, TEXT_SECONDARY)
+        screen.blit(begin_surf, begin_surf.get_rect(center=(screen_width // 2, screen_height - round(85 * scale))))
+
+        pygame.display.flip()
+
+
+def run_fixation_screen(
+    screen: pygame.Surface,
+    clock: pygame.time.Clock,
+    duration_ms: int = 500,
+    fps: int = 60,
+) -> bool:
+    """Display a centered white fixation cross for duration_ms milliseconds.
+
+    Returns True after the duration elapses, or False if the user exits early.
+    """
+    screen_width, screen_height = screen.get_size()
+    scale = _get_ui_scale(screen_width, screen_height)
+
+    center_x = screen_width // 2
+    center_y = screen_height // 2
+    arm_length = round(18 * scale)
+    line_thickness = max(2, round(4 * scale))
+
+    pygame.event.clear()
+    start_ticks = pygame.time.get_ticks()
 
     while True:
         clock.tick(fps)
@@ -208,25 +305,176 @@ def run_instructions_screen(
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return False
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return False
+
+        if pygame.time.get_ticks() - start_ticks >= duration_ms:
+            return True
+
+        screen.fill(BACKGROUND_COLOR)
+        pygame.draw.line(
+            screen, FIXATION_COLOR,
+            (center_x - arm_length, center_y), (center_x + arm_length, center_y),
+            line_thickness,
+        )
+        pygame.draw.line(
+            screen, FIXATION_COLOR,
+            (center_x, center_y - arm_length), (center_x, center_y + arm_length),
+            line_thickness,
+        )
+        pygame.display.flip()
+
+
+def _any_rating_input_held() -> bool:
+    """Return True if any 1-7 rating key or the left mouse button is currently held down."""
+    if pygame.mouse.get_pressed()[0]:
+        return True
+    pressed_keys = pygame.key.get_pressed()
+    return any(pressed_keys[key] for key in RATING_KEY_MAP)
+
+
+def run_rating_screen(
+    screen: pygame.Surface,
+    clock: pygame.time.Clock,
+    question_text: str,
+    fps: int = 60,
+) -> int | None:
+    """Display a 1-to-7 horizontal rating scale for one question.
+
+    Accepts mouse clicks or number keys 1-7 after all prior inputs are released.
+    Returns an integer from 1 to 7, or None if the user exits.
+    """
+    screen_width, screen_height = screen.get_size()
+    scale = _get_ui_scale(screen_width, screen_height)
+
+    question_font = _create_font(round(30 * scale), bold=True)
+    number_font = _create_font(round(26 * scale), bold=True)
+    anchor_font = _create_font(round(19 * scale))
+    hint_font = _create_font(round(18 * scale))
+
+    box_size = round(68 * scale)
+    box_gap = round(22 * scale)
+    total_scale_width = 7 * box_size + 6 * box_gap
+    start_x = (screen_width - total_scale_width) // 2
+    boxes_y = screen_height // 2 - round(10 * scale)
+
+    option_rects: list[tuple[int, pygame.Rect]] = []
+    for rating in range(1, 8):
+        x = start_x + (rating - 1) * (box_size + box_gap)
+        option_rects.append((rating, pygame.Rect(x, boxes_y, box_size, box_size)))
+
+    # Discard queued events and require inputs to be released before accepting a new rating
+    pygame.event.clear()
+    ready_for_input = False
+
+    while True:
+        clock.tick(fps)
+        mouse_pos = pygame.mouse.get_pos()
+
+        if not ready_for_input and not _any_rating_input_held():
+            ready_for_input = True
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return None
             if event.type == pygame.KEYDOWN:
+                if getattr(event, "repeat", 0):
+                    continue
                 if event.key == pygame.K_ESCAPE:
-                    return False
-                if event.key == pygame.K_SPACE:
-                    return True
+                    return None
+                if ready_for_input and event.key in RATING_KEY_MAP:
+                    return RATING_KEY_MAP[event.key]
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if ready_for_input:
+                    for rating, rect in option_rects:
+                        if rect.collidepoint(event.pos):
+                            return rating
 
         screen.fill(BACKGROUND_COLOR)
 
-        y = start_y
-        for lines in wrapped_paragraphs:
-            for line in lines:
-                line_surf = body_font.render(line, True, TEXT_PRIMARY)
-                line_rect = line_surf.get_rect(centerx=screen_width // 2, top=y)
-                screen.blit(line_surf, line_rect)
-                y += line_height
-            y += paragraph_gap
+        # Question text centered above the scale
+        _draw_centered_paragraphs(
+            screen=screen,
+            paragraphs=(question_text,),
+            font=question_font,
+            color=TEXT_PRIMARY,
+            max_width=min(round(screen_width * 0.78), round(960 * scale)),
+            paragraph_gap=0,
+            vertical_offset=-round(125 * scale),
+        )
 
-        begin_surf = prompt_font.render("Press SPACE to begin", True, TEXT_SECONDARY)
-        begin_rect = begin_surf.get_rect(center=(screen_width // 2, screen_height - round(85 * scale)))
-        screen.blit(begin_surf, begin_rect)
+        # Draw 7 response boxes from 1 to 7
+        border_radius = round(8 * scale)
+        border_width = max(1, round(2 * scale))
+        for rating, rect in option_rects:
+            is_hovered = ready_for_input and rect.collidepoint(mouse_pos)
+            bg_color = OPTION_HOVER_BG if is_hovered else OPTION_BG
+            pygame.draw.rect(screen, bg_color, rect, border_radius=border_radius)
+            pygame.draw.rect(screen, OPTION_BORDER, rect, width=border_width, border_radius=border_radius)
+
+            num_surf = number_font.render(str(rating), True, TEXT_PRIMARY)
+            screen.blit(num_surf, num_surf.get_rect(center=rect.center))
+
+        # Endpoint anchor labels under 1 ("Not at all") and 7 ("Extremely")
+        first_rect = option_rects[0][1]
+        last_rect = option_rects[-1][1]
+        anchor_y = first_rect.bottom + round(22 * scale)
+
+        left_anchor = anchor_font.render("Not at all", True, TEXT_SECONDARY)
+        right_anchor = anchor_font.render("Extremely", True, TEXT_SECONDARY)
+        screen.blit(left_anchor, left_anchor.get_rect(center=(first_rect.centerx, anchor_y)))
+        screen.blit(right_anchor, right_anchor.get_rect(center=(last_rect.centerx, anchor_y)))
+
+        # Subtle response input hint
+        hint_surf = hint_font.render("Click a number or press keys 1-7", True, TEXT_SECONDARY)
+        screen.blit(hint_surf, hint_surf.get_rect(center=(screen_width // 2, screen_height - round(85 * scale))))
+
+        pygame.display.flip()
+
+
+def run_end_screen(
+    screen: pygame.Surface,
+    clock: pygame.time.Clock,
+    fps: int = 60,
+) -> None:
+    """Display the final thank-you screen until the user presses SPACE, ESC, or closes."""
+    screen_width, screen_height = screen.get_size()
+    scale = _get_ui_scale(screen_width, screen_height)
+
+    body_font = _create_font(round(32 * scale), bold=True)
+    prompt_font = _create_font(round(24 * scale))
+    max_text_width = min(round(screen_width * 0.74), round(920 * scale))
+
+    pygame.event.clear()
+    ready_for_input = False
+
+    while True:
+        clock.tick(fps)
+        pressed = pygame.key.get_pressed()
+        if not ready_for_input and not pressed[pygame.K_SPACE] and not pressed[pygame.K_ESCAPE]:
+            ready_for_input = True
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return
+            if event.type == pygame.KEYDOWN:
+                if getattr(event, "repeat", 0):
+                    continue
+                if ready_for_input and event.key in (pygame.K_SPACE, pygame.K_ESCAPE):
+                    return
+
+        screen.fill(BACKGROUND_COLOR)
+        _draw_centered_paragraphs(
+            screen=screen,
+            paragraphs=END_PARAGRAPHS,
+            font=body_font,
+            color=TEXT_PRIMARY,
+            max_width=max_text_width,
+            paragraph_gap=round(24 * scale),
+            vertical_offset=-round(30 * scale),
+        )
+
+        exit_surf = prompt_font.render("Press SPACE or ESC to exit.", True, TEXT_SECONDARY)
+        screen.blit(exit_surf, exit_surf.get_rect(center=(screen_width // 2, screen_height - round(85 * scale))))
 
         pygame.display.flip()
