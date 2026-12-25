@@ -432,6 +432,80 @@ def run_rating_screen(
         pygame.display.flip()
 
 
+def run_transition_screen(
+    screen: pygame.Surface,
+    clock: pygame.time.Clock,
+    fps: int = 60,
+) -> bool:
+    """Display the between-trial transition screen until SPACE or Continue is used.
+
+    Returns True to start the next trial, or False if the user exits early.
+    """
+    screen_width, screen_height = screen.get_size()
+    scale = _get_ui_scale(screen_width, screen_height)
+
+    title_font = _create_font(round(32 * scale), bold=True)
+    prompt_font = _create_font(round(24 * scale))
+    button_font = _create_font(round(24 * scale), bold=True)
+
+    button_rect = pygame.Rect(0, 0, round(190 * scale), round(52 * scale))
+    button_rect.center = (screen_width // 2, screen_height // 2 + round(75 * scale))
+
+    # Clear queued events and wait until SPACE and the left mouse button are released
+    pygame.event.clear()
+    ready_for_input = False
+
+    while True:
+        clock.tick(fps)
+        mouse_pos = pygame.mouse.get_pos()
+
+        if (
+            not ready_for_input
+            and not pygame.key.get_pressed()[pygame.K_SPACE]
+            and not pygame.mouse.get_pressed()[0]
+        ):
+            ready_for_input = True
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+            if event.type == pygame.KEYDOWN:
+                if getattr(event, "repeat", 0):
+                    continue
+                if event.key == pygame.K_ESCAPE:
+                    return False
+                if ready_for_input and event.key == pygame.K_SPACE:
+                    return True
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if ready_for_input and button_rect.collidepoint(event.pos):
+                    return True
+
+        screen.fill(BACKGROUND_COLOR)
+
+        _draw_centered_paragraphs(
+            screen=screen,
+            paragraphs=("Ready for the next animation?",),
+            font=title_font,
+            color=TEXT_PRIMARY,
+            max_width=min(round(screen_width * 0.74), round(920 * scale)),
+            paragraph_gap=0,
+            vertical_offset=-round(75 * scale),
+        )
+
+        prompt_surf = prompt_font.render("Press SPACE when you are ready.", True, TEXT_SECONDARY)
+        screen.blit(
+            prompt_surf,
+            prompt_surf.get_rect(center=(screen_width // 2, screen_height // 2 - round(5 * scale))),
+        )
+
+        btn_bg = BUTTON_HOVER_BG if button_rect.collidepoint(mouse_pos) else BUTTON_ACTIVE_BG
+        pygame.draw.rect(screen, btn_bg, button_rect, border_radius=round(8 * scale))
+        btn_surf = button_font.render("Continue", True, TEXT_PRIMARY)
+        screen.blit(btn_surf, btn_surf.get_rect(center=button_rect.center))
+
+        pygame.display.flip()
+
+
 def run_end_screen(
     screen: pygame.Surface,
     clock: pygame.time.Clock,

@@ -11,6 +11,7 @@ try:
         run_fixation_screen,
         run_instructions_screen,
         run_rating_screen,
+        run_transition_screen,
         run_welcome_screen,
     )
     from landscape import load_backgrounds
@@ -23,6 +24,7 @@ except ImportError:
         run_fixation_screen,
         run_instructions_screen,
         run_rating_screen,
+        run_transition_screen,
         run_welcome_screen,
     )
     from experiment.landscape import load_backgrounds
@@ -274,6 +276,12 @@ def main() -> None:
                 "calmness_rating": calmness_rating,
             }
         )
+
+        # Show transition screen after trials 1 and 2, but not after the final trial
+        if trial_number < len(trial_order):
+            if not run_transition_screen(screen, clock, FPS):
+                pygame.quit()
+                return
 
     # 4. Save completed session data and show end screen
     save_results_csv(participant_id, trial_rows)

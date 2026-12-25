@@ -80,7 +80,7 @@ The background and visual properties are intended to remain consistent across sp
 
 The experiment automatically launches in fullscreen mode. Participants enter an anonymous numeric ID between 01 and 99 and read the instructions before starting.
 
-Each participant is assigned to one of three motion speed conditions and views all three nature scenes in a randomized order.
+Each participant is assigned to one of three motion speed conditions and views all three nature scenes in a randomized order. After the first and second trials, a transition screen allows participants to continue when they feel ready. Participants can press SPACE or click the Continue button to proceed to the next trial. After the third trial, the data is saved and the thank-you screen is displayed.
 
 Each trial consists of:
 
@@ -94,7 +94,8 @@ After completing all three trials, participants see a thank-you screen.
 ## Participant Controls
 
 - Enter or Continue: Confirm participant ID.
-- Space: Start the experiment after reading the instructions.
+- Space: Start the experiment or proceed to the next trial.
+- Continue button: Proceed to the next trial when ready.
 - Number keys 1–7 or mouse clicks: Submit ratings.
 - Escape: Exit the experiment.
 
