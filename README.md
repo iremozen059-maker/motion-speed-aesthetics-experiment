@@ -137,3 +137,24 @@ Descriptive statistics were calculated for aesthetic appreciation and calmness r
 
 Two-way mixed ANOVAs were conducted separately for aesthetic appreciation and calmness ratings. Speed condition was treated as a between-subjects factor, while scene type was treated as a within-subjects factor.
 
+## Data Visualization
+
+Four figures were automatically generated using Matplotlib:
+
+Aesthetic appreciation by speed condition
+
+Calmness by speed condition
+
+Aesthetic appreciation interaction plot (speed condition × scene type)
+
+Calmness interaction plot (speed condition × scene type)
+
+## Analysis Outputs
+
+All statistical tables and figures are automatically exported to:
+
+data/simulated/analysis/
+
+The figures are saved in PNG format in the figures/ subdirectory.
+
+Note: The simulated dataset is intended for testing and demonstrating the analysis workflow. It does not represent actual participant findings.
