@@ -110,3 +110,21 @@ Incomplete sessions are not saved as completed datasets. Raw participant data is
 ## Implementation Status
 
 The automated experimental procedure has been implemented and manually tested. The existing nature animations and their three motion speed conditions have been preserved.
+
+## Data Validation and Cleaning
+
+The synthetic dataset was generated with predefined data quality constraints to ensure structural consistency and compatibility with the planned statistical analysis pipeline.
+
+Specifically:
+
+All 99 participants have complete records with exactly three observations each.
+
+Each participant is assigned to one speed condition and experiences all three scene types exactly once.
+
+All rating responses are valid integer values within the 1–7 Likert scale.
+
+No missing values, duplicate participant records, or invalid condition assignments were intentionally introduced.
+
+The dataset was subjected to automated validation checks after generation, and all checks were passed.
+
+Since the dataset was generated as clean synthetic data, no separate data cleaning procedure was necessary at this stage. The original simulated CSV files were preserved without modification.
