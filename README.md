@@ -178,6 +178,17 @@ All assumption-check results and Q-Q plots are automatically exported to `data/s
 
 Mixed ANOVA was conducted separately for aesthetic appreciation and calmness, with speed condition as the between-subjects factor and scene type as the within-subjects factor.
 
+### Post-hoc Comparisons
+
+Post-hoc comparisons were conducted to examine pairwise differences between experimental conditions.
+
+- **Speed condition:** Tukey's HSD test was used to compare slow, moderate, and fast conditions using participant-level mean scores.
+- **Scene type:** Pairwise repeated-measures comparisons were conducted using paired tests with Bonferroni correction.
+
+Post-hoc results were exported automatically to `data/simulated/analysis/posthoc/`.
+
+These analyses were conducted separately for aesthetic appreciation and calmness.
+
 ## Data Visualization
 
 Four figures were automatically generated using Matplotlib:

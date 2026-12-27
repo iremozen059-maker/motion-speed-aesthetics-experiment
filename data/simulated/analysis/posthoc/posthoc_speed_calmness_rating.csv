@@ -1,0 +1,4 @@
+group1,group2,meandiff,p-adj,lower,upper,reject
+fast,moderate,1.5354,0.0,1.1087,1.962,True
+fast,slow,2.404,0.0,1.9774,2.8307,True
+moderate,slow,0.8687,0.0,0.442,1.2954,True

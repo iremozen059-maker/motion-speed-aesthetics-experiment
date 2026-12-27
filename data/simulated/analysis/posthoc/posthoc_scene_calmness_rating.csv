@@ -1,0 +1,4 @@
+Contrast,A,B,Paired,Parametric,T,dof,alternative,p_unc,p_corr,p_adjust,BF10,cohen
+scene_type,autumn,rainfall,True,True,0.0,98.0,two-sided,1.0,1.0,bonf,0.111,0.0
+scene_type,autumn,spring,True,True,-0.2462591406556022,98.0,two-sided,0.8059967005496915,1.0,bonf,0.115,-0.02126103490688616
+scene_type,rainfall,spring,True,True,-0.24459979523511433,98.0,two-sided,0.8072777312291592,1.0,bonf,0.115,-0.021423062457146574
