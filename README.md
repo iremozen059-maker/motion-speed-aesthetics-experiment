@@ -128,3 +128,12 @@ No missing values, duplicate participant records, or invalid condition assignmen
 The dataset was subjected to automated validation checks after generation, and all checks were passed.
 
 Since the dataset was generated as clean synthetic data, no separate data cleaning procedure was necessary at this stage. The original simulated CSV files were preserved without modification.
+
+## Descriptive Statistics
+
+Descriptive statistics were calculated for aesthetic appreciation and calmness ratings, including means, standard deviations, minimums, and maximums. Summaries were generated overall, by speed condition, by scene type, and by speed condition and scene type.
+
+## Inferential Statistics
+
+Two-way mixed ANOVAs were conducted separately for aesthetic appreciation and calmness ratings. Speed condition was treated as a between-subjects factor, while scene type was treated as a within-subjects factor.
+
