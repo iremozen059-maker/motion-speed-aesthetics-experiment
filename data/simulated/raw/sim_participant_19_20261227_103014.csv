@@ -1,0 +1,4 @@
+participant_id,speed_condition,speed_multiplier,trial_number,scene_type,aesthetic_rating,calmness_rating
+19,fast,2.0,1,spring,4,2
+19,fast,2.0,2,autumn,4,2
+19,fast,2.0,3,rainfall,4,5

@@ -184,3 +184,6 @@ cython_debug/
 
 # Local Python virtual environment
 /.venv/
+__pycache__/
+*.py[cod]
+desktop.ini
