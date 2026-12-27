@@ -58,7 +58,31 @@ Both team members will contribute to the development and evaluation of the proje
    ```bash
    python -m pip install -r requirements.txt
    ```
-   ## Visual Stimuli
+   ## How to Run the Experiment
+
+After installing the required dependencies, run the following command from the project root directory:
+
+```bash
+python experiment/main.py
+```
+
+The experiment will launch in fullscreen mode.
+
+## How to Run the Data Analysis
+
+Run the following scripts in order from the project root directory:
+
+```bash
+python simulate_data.py
+python validate_data.py
+python descriptive_analysis.py
+python inferential_analysis.py
+python plot_results.py
+```
+
+The generated data are entirely synthetic and are used to demonstrate the statistical analysis workflow. Statistical tables and figures are saved in `data/simulated/analysis/`.
+
+## Visual Stimuli
 
 The experiment uses three nature-based animated scenes:
 
