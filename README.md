@@ -202,6 +202,24 @@ Bar charts display participant-level mean ratings, while interaction plots illus
 
 All figures were generated using Python and saved in `data/simulated/analysis/figures/` at 300 DPI.
 
+### Randomization and Counterbalancing
+
+Both randomization and counterbalancing procedures were incorporated into the experimental design to reduce potential sources of systematic bias.
+
+**Speed Condition Assignment (Between-Subjects):**
+
+Participants were assigned to one of three motion-speed conditions: slow (0.5), moderate (1.0), or fast (2.0). A balanced assignment procedure was used to ensure an equal number of participants in each condition. In the simulated dataset, 99 participants were equally distributed across the three conditions, with 33 participants per group.
+
+**Scene Order (Within-Subjects):**
+
+Each participant experienced all three scene types: autumn, rainfall, and spring. The presentation order was randomized across participants. Since three scenes allow six possible presentation orders, these six sequences were distributed as evenly as possible across participants.
+
+In the simulated dataset, each sequence appeared 16 or 17 times overall and 5 or 6 times within each speed condition.
+
+This approach combines randomization with counterbalancing to reduce potential order effects and prevent a single scene sequence from systematically influencing the results.
+
+**Note:** The reported distributions describe the simulated dataset used to test the analysis pipeline. They should not be presented as actual participant distributions until real experimental data have been collected.
+
 ## Analysis Outputs
 
 All statistical tables and figures are automatically exported to:
