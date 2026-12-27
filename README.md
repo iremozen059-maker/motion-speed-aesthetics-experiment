@@ -161,6 +161,23 @@ Descriptive statistics were calculated for aesthetic appreciation and calmness r
 
 Two-way mixed ANOVAs were conducted separately for aesthetic appreciation and calmness ratings. Speed condition was treated as a between-subjects factor, while scene type was treated as a within-subjects factor.
 
+### Assumption Checks
+
+Before interpreting the Mixed ANOVA results, assumption checks were conducted for both dependent variables (aesthetic appreciation and calmness).
+
+The following procedures were implemented:
+
+- **Normality:** Shapiro-Wilk tests were conducted for each speed condition and scene combination. Q-Q plots were also generated for visual inspection.
+- **Homogeneity of variance:** Levene's tests were conducted across speed conditions separately for each scene.
+- **Sphericity:** Mauchly's test was used to assess the sphericity assumption for the within-subject factor (scene type). Greenhouse-Geisser epsilon values were also calculated.
+- **Outlier screening:** Potential outliers were identified using the IQR method. No observations were automatically removed; the original dataset was preserved.
+
+All assumption-check results and Q-Q plots are automatically exported to `data/simulated/analysis/assumption_checks/`.
+
+### Statistical Analysis
+
+Mixed ANOVA was conducted separately for aesthetic appreciation and calmness, with speed condition as the between-subjects factor and scene type as the within-subjects factor.
+
 ## Data Visualization
 
 Four figures were automatically generated using Matplotlib:
