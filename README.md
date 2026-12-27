@@ -191,15 +191,16 @@ These analyses were conducted separately for aesthetic appreciation and calmness
 
 ## Data Visualization
 
-Four figures were automatically generated using Matplotlib:
+Four figures were generated to visualize the descriptive results of the simulated dataset:
 
-Aesthetic appreciation by speed condition
+- **Aesthetic Appreciation by Speed Condition:** Displays mean aesthetic appreciation ratings across slow, moderate, and fast motion conditions.
+- **Calmness by Speed Condition:** Displays mean calmness ratings across the three speed conditions.
+- **Aesthetic Appreciation Interaction Plot:** Illustrates aesthetic appreciation ratings across scene types for each speed condition.
+- **Calmness Interaction Plot:** Illustrates calmness ratings across scene types for each speed condition.
 
-Calmness by speed condition
+Bar charts display participant-level mean ratings, while interaction plots illustrate the relationship between speed condition and scene type. Error bars represent the standard error of the mean (SEM).
 
-Aesthetic appreciation interaction plot (speed condition × scene type)
-
-Calmness interaction plot (speed condition × scene type)
+All figures were generated using Python and saved in `data/simulated/analysis/figures/` at 300 DPI.
 
 ## Analysis Outputs
 
